@@ -61,14 +61,18 @@ def get_retriever():
 
 retriever = get_retriever()
 
+
 @tool
 def lookup_order(order_id: str) -> str:
     """Look up an existing order in PostgreSQL using its Order ID (e.g., ORD101)."""
     target = order_id.strip().upper()
-    with get_db_connection() as conn:
-        with conn.cursor() as cur:
-            cur.execute("SELECT * FROM orders WHERE UPPER(order_id) = %s", (target,))
-            row = cur.fetchone()
+    try:
+        with get_db_connection() as conn:
+            with conn.cursor() as cur:
+                cur.execute("SELECT * FROM orders WHERE UPPER(order_id) = %s", (target,))
+                row = cur.fetchone()
+    except Exception as e:
+        return f"Database Connection Error: {type(e).__name__}: {e}"
 
     if not row:
         return f"No order found with ID {target}."
@@ -83,6 +87,7 @@ def lookup_order(order_id: str) -> str:
         f"- Location: {row['current_location']}\n"
         f"- Expected Delivery: {row['expected_delivery']}"
     )
+
 
 @tool
 def create_order(customer_name: str, product_name: str, quantity: int, delivery_city: str) -> str:
