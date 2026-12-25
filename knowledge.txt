@@ -1,44 +1,110 @@
 COMPANY OVERVIEW
 Brand Name: UrbanKart India
-About Us: UrbanKart India is an online lifestyle and electronics store offering everyday gadgets, home essentials, and accessories across India.
+Tagline: Smart Everyday Tech & Lifestyle for Modern India
+About Us: UrbanKart India is a direct-to-consumer online lifestyle and electronics store offering everyday gadgets, workspace gear, smart home devices, travel essentials, and personal care products across India.
 Website: www.urbankart-demo.in
+Headquarters: Bengaluru, Karnataka, India
 
-PRODUCTS & PRICING
+PRODUCT CATALOG & PRICING
 
-Audio & Wearables
-1. AeroBuds Pro Wireless Earbuds - ₹2,499
-   - Features: Active Noise Cancellation (ANC), 30-hour battery life, IPX5 water resistance, Type-C fast charging.
-2. PulseFit AMOLED Smart Watch - ₹3,499
-   - Features: 1.78-inch AMOLED display, Bluetooth calling, heart rate & SpO2 monitor, 100+ sports modes, 7-day battery life.
-3. BoomBox Mini Bluetooth Speaker - ₹1,499
-   - Features: 10W stereo sound, deep bass radiator, IPX6 splashproof design, 12-hour playtime, built-in mic.
-4. StudioCore Over-Ear Wireless Headphones - ₹3,999
-   - Features: Hybrid ANC, 50-hour playtime, memory foam ear cushions, dual-device pairing, wired AUX mode.
+1. AUDIO & WEARABLES
+- AeroBuds Pro Wireless Earbuds - ₹2,499
+  Details: Active Noise Cancellation (ANC up to 32dB), 30-hour total battery life with charging case, IPX5 sweat and water resistance, Type-C fast charging (10 mins = 2 hours playback), dual-mic ENC for clear calls. Colors: Matte Black, Pearl White, Midnight Blue.
+- AeroBuds Lite True Wireless Earbuds - ₹1,199
+  Details: 13mm bass drivers, 24-hour battery life, Bluetooth 5.3, low-latency gaming mode (50ms), IPX4 splash resistance. Colors: Black, Mint Green.
+- PulseFit AMOLED Smart Watch - ₹3,499
+  Details: 1.78-inch Always-On AMOLED display, Bluetooth calling with built-in dialpad, 24/7 heart rate & SpO2 monitor, sleep tracking, 100+ sports modes, 7-day battery life, IP68 dust and water resistance. Strap options: Silicone Black, Tan Leather.
+- PulseFit Band Active Fitness Tracker - ₹1,699
+  Details: 1.1-inch color OLED screen, step counter, calorie tracker, menstrual cycle tracking, 14-day battery life, 5ATM swim-proof rating.
+- BoomBox Mini Bluetooth Speaker - ₹1,499
+  Details: 10W stereo sound, passive bass radiator, IPX6 splashproof design, 12-hour playtime, built-in mic, TWS pairing to connect two speakers together.
+- BoomBox Party 40W Portable Speaker - ₹4,499
+  Details: 40W booming sound with dynamic RGB light rings, 15-hour battery life, USB/AUX/TF card/Bluetooth 5.3 support, built-in power bank function.
+- StudioCore Over-Ear Wireless Headphones - ₹3,999
+  Details: Hybrid ANC, 50-hour playtime, ultra-soft memory foam ear cushions, dual-device multipoint pairing, wired 3.5mm AUX mode included.
 
-Power & Charging
-5. VoltCharge 20,000mAh Power Bank - ₹1,799
-   - Features: 22.5W fast charging, dual USB-A and single USB-C ports, LED battery indicator.
-6. TurboDock 65W GaN Fast Charger - ₹1,999
-   - Features: 2 USB-C ports + 1 USB-A port, charges laptops, tablets, and phones simultaneously, compact foldable plug.
-7. MagSnap Wireless Charging Pad (15W) - ₹1,099
-   - Features: Magnetic alignment for compatible phones, slim aluminum body, overheat protection, includes 1.5m braided Type-C cable.
+2. POWER, CHARGERS & CABLES
+- VoltCharge 20,000mAh Power Bank - ₹1,799
+  Details: 22.5W PD & QC 3.0 fast charging, dual USB-A and single USB-C input/output ports, digital LED percentage indicator, airline-safe Li-Polymer battery.
+- VoltCharge Pocket 10,000mAh MagSafe Power Bank - ₹2,199
+  Details: Snap-on magnetic wireless charging (15W) + 20W wired USB-C output, slim pocket-friendly body, built-in foldable kickstand.
+- TurboDock 65W GaN Fast Charger - ₹1,999
+  Details: 2 USB-C ports + 1 USB-A port, charges laptops (MacBook, Dell, HP, Lenovo), tablets, and smartphones simultaneously, Gallium Nitride (GaN) cool-tech chip, compact Indian plug.
+- TurboPlug 30W Dual-Port Wall Adapter - ₹899
+  Details: 1 USB-C PD port + 1 USB-A port, ideal for iPhones, Samsung Galaxy, Pixel, and earbuds, surge and short-circuit protection.
+- MagSnap 3-in-1 Wireless Charging Station - ₹2,999
+  Details: Charges phone (15W), smartwatch (3W), and wireless earbuds (5W) simultaneously on one sleek desk stand, includes 30W adapter and braided cable.
+- DuraBraid 100W Type-C to Type-C Cable (2 Meters) - ₹499
+  Details: Nylon braided tangle-free design, supports up to 100W laptop fast charging and 480Mbps data transfer, tested for 20,000+ bends.
+- CarCharge 45W Dual Fast Car Charger - ₹649
+  Details: Metal alloy body, fits standard 12V/24V car sockets, USB-C PD + USB-A QC3.0 ports, subtle blue LED ring for night visibility.
 
-Workspace & Desk Setup
-8. SmartDesk LED Study Lamp - ₹1,299
-   - Features: 3 brightness levels, touch control, rechargeable battery, eye-care warm and cool light modes.
-9. ErgoLift Aluminum Laptop Stand - ₹1,199
-   - Features: Adjustable height and angle, anti-slip silicone pads, supports laptops up to 16 inches, foldable travel design.
-10. GlidePro Silent Wireless Mouse - ₹699
-    - Features: Dual-mode connectivity (Bluetooth 5.1 + 2.4GHz USB receiver), silent click buttons, adjustable DPI (800/1200/1600), rechargeable battery.
+3. WORKSPACE & DESK SETUP
+- SmartDesk LED Study & Office Lamp - ₹1,299
+  Details: 3 color temperatures (Warm, Natural, Cool White), stepless touch dimming, built-in 2000mAh rechargeable battery, flexible gooseneck, pen holder base.
+- ScreenBar Pro Monitor Light Bar - ₹2,299
+  Details: Clips onto top of computer monitors without screen glare, asymmetric optical design, USB-powered, touch controls for brightness and warmth.
+- ErgoLift Aluminum Laptop Stand - ₹1,199
+  Details: 6-level adjustable height and tilt angle, anti-slip silicone pads, open-back ventilation for laptop cooling, supports laptops from 11 to 16 inches, includes carry pouch.
+- GlidePro Silent Wireless Mouse - ₹699
+  Details: Dual-mode connectivity (Bluetooth 5.1 + 2.4GHz USB nano receiver), 90% quieter click buttons, adjustable DPI (800/1200/1600), built-in Type-C rechargeable battery.
+- KeyCraft Compact Mechanical Wireless Keyboard - ₹3,299
+  Details: 75% compact 84-key layout, quiet tactile brown switches, white backlight, connects up to 3 devices via Bluetooth or USB-C wired mode, compatible with Windows and Mac.
+- DeskMat Vegan Leather Extended Pad (80cm x 40cm) - ₹799
+  Details: Water-resistant smooth PU leather surface, stitched edges, anti-skid suede backing, fits full keyboard and mouse. Colors: Charcoal Grey, Saddle Brown, Forest Green.
+- ClearView 1080p Full HD Webcam - ₹1,899
+  Details: 1080p 30fps glass lens, built-in dual noise-reducing microphones, automatic low-light correction, sliding privacy shutter cover, plug-and-play USB.
 
-Home & Everyday Essentials
-11. HydroFlask Insulated Steel Bottle (1 Litre) - ₹899
-    - Features: Keeps drinks hot for 12 hours and cold for 24 hours, leak-proof lid, BPA-free stainless steel.
-12. AromaMist Ultrasonic Humidifier & Diffuser - ₹1,599
-    - Features: 300ml water tank, 7-color ambient LED light, whisper-quiet operation, auto shut-off when empty.
+4. SMART HOME & LIGHTING
+- GlowStrip Smart Wi-Fi RGB LED Strip (5 Meters) - ₹1,099
+  Details: 16 million colors, app control via UrbanKart Home app, works with Alexa and Google Assistant, music sync mode, peel-and-stick adhesive backing.
+- SmartPlug 16A Wi-Fi Heavy Duty Socket - ₹849
+  Details: Suitable for geysers, ACs, heaters, and microwaves up to 16A, real-time energy consumption monitoring, timer and schedule automation via mobile app.
+- AromaMist Ultrasonic Humidifier & Diffuser - ₹1,599
+  Details: 300ml water tank, 7-color ambient LED light, whisper-quiet operation (<25dB), automatic shut-off when water runs out, suitable for bedrooms and offices.
+- SafeCam 360 Indoor Wi-Fi Security Camera - ₹2,199
+  Details: 2K QHD resolution, 360-degree pan and 110-degree tilt, infrared night vision, two-way audio talk, motion detection alerts on phone, supports microSD card up to 128GB.
+- NightGlow Motion Sensor LED Puck Lights (Pack of 3) - ₹699
+  Details: Auto turns on when movement is detected in the dark within 3 meters, magnetic stick-on mount for wardrobes, stairs, and kitchen cabinets, USB rechargeable.
+
+5. TRAVEL & EVERYDAY CARRY
+- NomadTech Organizer Pouch - ₹749
+  Details: Water-repellent fabric, elastic loops and mesh pockets for chargers, cables, power bank, hard drive, and SD cards, compact luggage-friendly size.
+- HydroFlask Insulated Steel Bottle (1 Litre) - ₹899
+  Details: Double-wall vacuum insulated 304 grade stainless steel, keeps beverages hot for 12 hours and cold for 24 hours, leak-proof spout lid, BPA-free.
+- HydroSip Insulated Coffee Tumbler (450ml) - ₹699
+  Details: Spill-proof flip lid, fits standard car cup holders, sweat-free matte powder-coated exterior, keeps coffee hot for 6 hours.
+- TrackTag Smart Bluetooth Item Finder - ₹999
+  Details: Attach to keys, wallet, or luggage; ring your item from your phone within 50m range, crowd-find network support, replaceable CR2032 coin battery lasts 1 year.
+- ScaleMate Digital Luggage Weighing Scale - ₹499
+  Details: Measures up to 50kg with 10g accuracy, backlit LCD screen, tare function, sturdy nylon strap with metal hook to avoid airline excess baggage fees.
+
+6. GROOMING & PERSONAL CARE
+- TrimPro All-in-One Beard & Body Trimmer - ₹1,499
+  Details: Self-sharpening titanium blades, 20 length settings (0.5mm to 10mm), 90 minutes runtime on 1.5-hour Type-C charge, IPX7 fully washable body, travel lock.
+- SonicSmile Electric Toothbrush - ₹1,299
+  Details: 38,000 vibrations per minute, 4 brushing modes (Clean, Soft, Whiten, Gum Care), 2-minute smart quadrant timer, 30-day battery life, includes 3 DuPont bristle brush heads.
+- BreezeMini Portable Handheld Neck & Desk Fan - ₹599
+  Details: 3 speed modes, foldable 180-degree design, quiet brushless motor, 6-hour battery life, lanyard included for summer travel.
+
+7. BUNDLE DEALS & COMBOS
+- Work-From-Home Starter Bundle - ₹2,699 (Save ₹498)
+  Includes: ErgoLift Aluminum Laptop Stand + GlidePro Silent Wireless Mouse + DeskMat Vegan Leather Extended Pad.
+- Ultimate Traveler Combo - ₹3,199 (Save ₹548)
+  Includes: VoltCharge 20,000mAh Power Bank + TurboPlug 30W Dual-Port Wall Adapter + NomadTech Organizer Pouch + DuraBraid 100W Cable.
+- Desk Lighting & Ambience Pack - ₹2,199 (Save ₹199)
+  Includes: SmartDesk LED Study Lamp + GlowStrip Smart Wi-Fi RGB LED Strip (5m).
+
+PAYMENT OPTIONS, DISCOUNTS & GIFT CARDS
+- Accepted Payment Methods: UPI (GPay, PhonePe, Paytm, BHIM), Credit & Debit Cards (Visa, Mastercard, RuPay, Amex), Net Banking, and Wallets.
+- No-Cost EMI: Available for 3 and 6 months on major credit cards for orders above ₹3,000.
+- First-Order Discount: New customers can use promo code WELCOME10 at checkout for 10% off (maximum discount ₹300) on orders above ₹999.
+- Student Discount: Verified college students get flat 12% off on Workspace & Desk Setup items using their .edu or .ac.in email ID.
+- Digital Gift Cards: Available in denominations of ₹500, ₹1,000, ₹2,500, and ₹5,000. Delivered instantly via email and valid for 12 months from purchase date.
 
 CUSTOMER SUPPORT
-- Customer Care Hours: Monday to Saturday, 9:30 AM to 6:30 PM IST.
+- Customer Care Hours: Monday to Saturday, 9:30 AM to 6:30 PM IST (Closed on Sundays and national holidays).
 - Support Phone / WhatsApp: +91-98765-43210
 - Email Support: support@urbankart-demo.in
+- Bulk & Corporate Gifting Inquiries: corporate@urbankart-demo.in (Minimum order quantity: 20 units).
 -
