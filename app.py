@@ -190,8 +190,30 @@ def cancel_order(order_id: str) -> str:
         conn.commit()
 
     return f"SUCCESS: Order {target} for {row['customer_name']} has been updated to 'Order Cancelled'."
+@tool
+def lookup_orders_by_name(customer_name: str) -> str:
+    """Find all orders in PostgreSQL belonging to a customer's name when they don't know their Order ID."""
+    clean_name = customer_name.strip()
+    with get_db_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                "SELECT * FROM orders WHERE customer_name ILIKE %s ORDER BY created_at DESC",
+                (f"%{clean_name}%",),
+            )
+            rows = cur.fetchall()
 
-tools = [lookup_order, create_order, cancel_order]
+    if not rows:
+        return f"No orders found under the name '{clean_name}'."
+
+    results = [f"Orders found for '{clean_name}':"]
+    for row in rows:
+        results.append(
+            f"- Order ID: {row['order_id']} | Product: {row['product_ordered']} (Qty: {row['quantity']}) | "
+            f"Amount: {row['total_amount']} | Status: {row['order_status']} | City: {row['current_location']}"
+        )
+    return "\n".join(results)
+    
+tools = [lookup_order, lookup_orders_by_name, create_order, cancel_order]
 llm = ChatGoogleGenerativeAI(model="gemini-3.5-flash-lite", temperature=0).bind_tools(tools)
 
 if "messages" not in st.session_state:
