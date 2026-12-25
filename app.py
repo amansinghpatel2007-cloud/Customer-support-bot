@@ -1,18 +1,16 @@
-import csv
 import os
-import re
+from datetime import datetime, timedelta
+import psycopg
+from psycopg.rows import dict_row
 import streamlit as st
-from langchain_classic.chains import create_history_aware_retriever, create_retrieval_chain
-from langchain_classic.chains.combine_documents import create_stuff_documents_chain
 from langchain_community.document_loaders import TextLoader
 from langchain_community.embeddings import HuggingFaceEmbeddings
 from langchain_community.vectorstores import FAISS
-from langchain_core.messages import AIMessage, HumanMessage
-from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
+from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage
+from langchain_core.tools import tool
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
-# 1. Page Configuration & Branding
 st.set_page_config(
     page_title="UrbanKart India | Customer Support",
     page_icon="🛍️",
@@ -20,102 +18,187 @@ st.set_page_config(
 )
 
 st.title("🛍️ UrbanKart India Support")
-st.caption("Ask about our products, discounts, or track your order using your Order ID (e.g., ORD101).")
+st.caption("Place a new order, track delivery (e.g., ORD101), or cancel an existing order.")
 
-# 2. Load API Key
 api_key = st.secrets.get("GEMINI_API_KEY") or os.environ.get("GEMINI_API_KEY")
-if not api_key:
-    st.error("Missing GEMINI_API_KEY. Please add it to Streamlit Secrets.")
+database_url = st.secrets.get("DATABASE_URL") or os.environ.get("DATABASE_URL")
+
+if not api_key or not database_url:
+    st.error("Missing GEMINI_API_KEY or DATABASE_URL in Streamlit Secrets.")
     st.stop()
+
 os.environ["GEMINI_API_KEY"] = api_key
 
-
-# 3. Helper Function: Look up exact Order ID in orders.csv
-def lookup_order(order_id: str):
-    if not os.path.exists("orders.csv"):
-        return None
-    with open("orders.csv", mode="r", encoding="utf-8") as f:
-        reader = csv.DictReader(f)
-        for row in reader:
-            if row["order_id"].strip().upper() == order_id.upper():
-                return row
-    return None
+CATALOG = {
+    "wireless earbuds pro": ("Wireless Earbuds Pro", 1999),
+    "smart fitness band": ("Smart Fitness Band", 2499),
+    "noise cancelling headphones": ("Noise Cancelling Headphones", 3499),
+    "usb-c fast charger": ("USB-C Fast Charger", 899),
+    "urbankart travel bundle": ("UrbanKart Travel Bundle", 4299),
+    "work from home pack": ("Work From Home Pack", 4199),
+}
 
 
-# 4. Build & Cache History-Aware RAG Chain for Product Knowledge
+def get_db_connection():
+    return psycopg.connect(database_url, row_factory=dict_row)
+
+
 @st.cache_resource
-def setup_rag_chain():
+def get_retriever():
     loader = TextLoader("knowledge.txt", encoding="utf-8")
     raw_docs = loader.load()
-
     splitter = RecursiveCharacterTextSplitter(chunk_size=600, chunk_overlap=80)
     chunks = splitter.split_documents(raw_docs)
-
     embeddings = HuggingFaceEmbeddings(model_name="all-MiniLM-L6-v2")
     vectorstore = FAISS.from_documents(chunks, embeddings)
-    retriever = vectorstore.as_retriever(search_kwargs={"k": 6})
+    return vectorstore.as_retriever(search_kwargs={"k": 4})
 
-    llm = ChatGoogleGenerativeAI(model="gemini-3.5-flash-lite", temperature=0)
 
-    contextualize_q_system_prompt = (
-        "Given a chat history and the latest user question which might reference "
-        "context in the chat history, formulate a standalone question which can be "
-        "understood without the chat history. Do NOT answer the question, just "
-        "reformulate it if needed and otherwise return it as is."
+retriever = get_retriever()
+
+
+@tool
+def lookup_order(order_id: str) -> str:
+    """Look up an existing order in PostgreSQL using its Order ID (e.g., ORD101)."""
+    target = order_id.strip().upper()
+    with get_db_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT * FROM orders WHERE UPPER(order_id) = %s", (target,))
+            row = cur.fetchone()
+
+    if not row:
+        return f"No order found with ID {target}."
+
+    return (
+        f"Order Found:\n"
+        f"- Order ID: {row['order_id']}\n"
+        f"- Customer: {row['customer_name']}\n"
+        f"- Product: {row['product_ordered']} (Qty: {row['quantity']})\n"
+        f"- Total Amount: {row['total_amount']}\n"
+        f"- Status: {row['order_status']}\n"
+        f"- Location: {row['current_location']}\n"
+        f"- Expected Delivery: {row['expected_delivery']}"
     )
-    contextualize_q_prompt = ChatPromptTemplate.from_messages([
-        ("system", contextualize_q_system_prompt),
-        MessagesPlaceholder("chat_history"),
-        ("human", "{input}"),
-    ])
-    history_aware_retriever = create_history_aware_retriever(
-        llm, retriever, contextualize_q_prompt
+
+
+@tool
+def create_order(customer_name: str, product_name: str, quantity: int, delivery_city: str) -> str:
+    """
+    Create a new order and save it into PostgreSQL.
+    ONLY call this tool after the customer has provided ALL four required details:
+    customer_name, product_name, quantity, and delivery_city.
+    """
+    if quantity < 1:
+        return "Quantity must be at least 1."
+
+    product_key = product_name.strip().lower()
+    matched_product = None
+    unit_price = 0
+
+    for key, (official_name, price) in CATALOG.items():
+        if key in product_key or product_key in key:
+            matched_product = official_name
+            unit_price = price
+            break
+
+    if not matched_product:
+        available = ", ".join(name for name, _ in CATALOG.values())
+        return f"Product '{product_name}' is not in our catalog. Available products: {available}."
+
+    total_amount = f"₹{unit_price * int(quantity)}"
+    expected_date = (datetime.now() + timedelta(days=4)).strftime("%d %b %Y")
+    clean_name = customer_name.strip()
+    clean_city = delivery_city.strip()
+
+    with get_db_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT order_id FROM orders")
+            existing_ids = {r["order_id"].strip().upper() for r in cur.fetchall()}
+
+            new_num = 101 + len(existing_ids)
+            while f"ORD{new_num}" in existing_ids:
+                new_num += 1
+            new_order_id = f"ORD{new_num}"
+
+            cur.execute(
+                """
+                INSERT INTO orders (
+                    order_id, customer_name, product_ordered, quantity,
+                    total_amount, order_status, current_location, expected_delivery
+                ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+                """,
+                (
+                    new_order_id,
+                    clean_name,
+                    matched_product,
+                    int(quantity),
+                    total_amount,
+                    "Order Placed",
+                    f"Warehouse -> {clean_city}",
+                    expected_date,
+                ),
+            )
+        conn.commit()
+
+    return (
+        f"SUCCESS: Order saved to PostgreSQL!\n"
+        f"- Order ID: {new_order_id}\n"
+        f"- Customer: {clean_name}\n"
+        f"- Product: {matched_product} (Qty: {int(quantity)})\n"
+        f"- Total Amount: {total_amount}\n"
+        f"- Status: Order Placed\n"
+        f"- Delivery City: {clean_city}\n"
+        f"- Expected Delivery: {expected_date}"
     )
 
-    qa_system_prompt = (
-        "You are a friendly, concise customer support assistant for UrbanKart India. "
-        "Answer the customer's question using ONLY the context provided below. "
-        "If the customer asks where their order is without giving an Order ID, "
-        "politely ask them to share their Order ID (for example: ORD101). "
-        "Format product lists cleanly with bullet points and prices in ₹. "
-        "If the answer is not in the context, say: 'I don't have that information—"
-        "please contact our team at support@urbankart-demo.in or WhatsApp +91-98765-43210.' "
-        "Never invent products, orders, policies, or prices.\n\nContext:\n{context}"
-    )
-    qa_prompt = ChatPromptTemplate.from_messages([
-        ("system", qa_system_prompt),
-        MessagesPlaceholder("chat_history"),
-        ("human", "{input}"),
-    ])
 
-    qa_chain = create_stuff_documents_chain(llm, qa_prompt)
-    return create_retrieval_chain(history_aware_retriever, qa_chain)
+@tool
+def cancel_order(order_id: str) -> str:
+    """Cancel an existing order in PostgreSQL by updating its status to 'Order Cancelled'."""
+    target = order_id.strip().upper()
+    with get_db_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                "SELECT order_id, customer_name, order_status FROM orders WHERE UPPER(order_id) = %s",
+                (target,),
+            )
+            row = cur.fetchone()
+            if not row:
+                return f"No order found with ID {target}."
+
+            current_status = (row["order_status"] or "").strip().lower()
+            if current_status == "delivered":
+                return f"Order {target} has already been delivered and cannot be cancelled."
+            if current_status == "order cancelled":
+                return f"Order {target} is already marked as Order Cancelled."
+
+            cur.execute(
+                "UPDATE orders SET order_status = %s WHERE order_id = %s",
+                ("Order Cancelled", row["order_id"]),
+            )
+        conn.commit()
+
+    return f"SUCCESS: Order {target} for {row['customer_name']} has been updated to 'Order Cancelled'."
 
 
-rag_chain = setup_rag_chain()
+tools = [lookup_order, create_order, cancel_order]
+llm = ChatGoogleGenerativeAI(model="gemini-2.5-flash", temperature=0).bind_tools(tools)
 
-# 5. Initialize Session State
 if "messages" not in st.session_state:
     st.session_state.messages = [
         {
             "role": "assistant",
-            "content": "Namaste! 👋 Welcome to **UrbanKart India**. Ask me about our products, offers, or share your **Order ID** (like `ORD101`) to track your delivery!",
+            "content": "Namaste! 👋 Welcome to **UrbanKart India**. I can help you **place a new order**, **track an existing order** (e.g., `ORD101`), or **cancel an order**.",
         }
     ]
 
-# 6. Sidebar with Quick Prompts & Sample Order IDs
 with st.sidebar:
-    st.header("📦 Track Sample Orders")
-    st.caption("Try asking about these Order IDs:")
-    st.code("ORD101\nORD102\nORD103\nORD104\nORD105")
-
-    st.divider()
-    st.subheader("⚡ Quick Questions")
+    st.header("🛍️ Quick Actions")
     quick_questions = [
+        "I want to place a new order",
+        "Show me all products and prices",
         "Where is my order ORD101?",
-        "Check status for ORD102",
-        "What wireless earbuds do you have?",
-        "Show me bundle deals and savings",
+        "I want to cancel order ORD104",
     ]
     selected_quick = None
     for q in quick_questions:
@@ -125,64 +208,54 @@ with st.sidebar:
     st.divider()
     if st.button("🗑️ Clear Chat History", use_container_width=True):
         st.session_state.messages = [
-            {
-                "role": "assistant",
-                "content": "Chat cleared! How can I help you today?",
-            }
+            {"role": "assistant", "content": "Chat cleared! How can I help you today?"}
         ]
         st.rerun()
 
-# 7. Render Chat History
 for msg in st.session_state.messages:
     with st.chat_message(msg["role"]):
         st.markdown(msg["content"])
 
-# 8. Handle User Input
-user_input = st.chat_input("Ask about products or enter your Order ID (e.g., ORD101)...") or selected_quick
+user_input = st.chat_input("Type your message, order details, or Order ID...") or selected_quick
 
 if user_input:
-    chat_history = []
-    for msg in st.session_state.messages:
-        if msg["role"] == "user":
-            chat_history.append(HumanMessage(content=msg["content"]))
-        elif msg["role"] == "assistant":
-            chat_history.append(AIMessage(content=msg["content"]))
-
     st.session_state.messages.append({"role": "user", "content": user_input})
     with st.chat_message("user"):
         st.markdown(user_input)
 
     with st.chat_message("assistant"):
-        with st.spinner("Checking details..."):
-            # Check if the message contains an Order ID like ORD101
-            order_match = re.search(r"\bORD\d+\b", user_input, re.IGNORECASE)
+        with st.spinner("Processing..."):
+            docs = retriever.invoke(user_input)
+            context_text = "\n\n".join(d.page_content for d in docs)
 
-            if order_match:
-                order_id = order_match.group(0).upper()
-                order_data = lookup_order(order_id)
+            system_instruction = SystemMessage(
+                content=(
+                    "You are a helpful customer support assistant for UrbanKart India.\n"
+                    "You have live PostgreSQL tools to look up orders, create new orders, and cancel orders.\n\n"
+                    "RULES FOR PLACING AN ORDER:\n"
+                    "1. Collect ALL 4 details: customer_name, product_name, quantity, delivery_city.\n"
+                    "2. If any are missing, politely ask for them before calling `create_order`.\n"
+                    "3. Once collected, call `create_order` and share the confirmed Order ID and summary.\n\n"
+                    "RULES FOR CANCELLING AN ORDER:\n"
+                    "- Ask for the Order ID if missing, then call `cancel_order`.\n\n"
+                    "GENERAL RULES:\n"
+                    "- Use ONLY the catalog and policies below.\n"
+                    "- If unsure, direct to support@urbankart-demo.in or WhatsApp +91-98765-43210.\n\n"
+                    f"Store Context:\n{context_text}"
+                )
+            )
 
-                if order_data:
-                    answer = (
-                        f"Here are the live details for **{order_data['order_id']}**:\n\n"
-                        f"- **Customer:** {order_data['customer_name']}\n"
-                        f"- **Item Ordered:** {order_data['product_ordered']} (Qty: {order_data['quantity']})\n"
-                        f"- **Total Paid:** {order_data['total_amount']}\n"
-                        f"- **Current Status:** {order_data['order_status']}\n"
-                        f"- **Current Location:** {order_data['current_location']}\n"
-                        f"- **Expected Delivery:** {order_data['expected_delivery']}"
-                    )
-                else:
-                    answer = (
-                        f"I couldn't find any order matching **{order_id}**. "
-                        "Please double-check your Order ID (for example, `ORD101`) or contact support@urbankart-demo.in."
-                    )
-            else:
-                response = rag_chain.invoke({
-                    "input": user_input,
-                    "chat_history": chat_history,
-                })
-                answer = response["answer"]
+            conversation = [system_instruction]
+            for m in st.session_state.messages[1:]:
+                if m["role"] == "user":
+                    conversation.append(HumanMessage(content=m["content"]))
+                elif m["role"] == "assistant":
+                    conversation.append(AIMessage(content=m["content"]))
 
-            st.markdown(answer)
+            ai_msg = llm.invoke(conversation)
 
-    st.session_state.messages.append({"role": "assistant", "content": answer})
+            if ai_msg.tool_calls:
+                conversation.append(ai_msg)
+                tool_map = {t.name: t for t in tools}
+
+                for tool_call in ai_msg.tool_calls:
