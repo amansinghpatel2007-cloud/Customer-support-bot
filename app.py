@@ -55,7 +55,7 @@ def setup_rag_chain():
     vectorstore = FAISS.from_documents(chunks, embeddings)
     retriever = vectorstore.as_retriever(search_kwargs={"k": 6})
 
-    llm = ChatGoogleGenerativeAI(model="gemini-3.5-flash", temperature=0)
+    llm = ChatGoogleGenerativeAI(model="gemini-3.5-flash-lite", temperature=0)
 
     contextualize_q_system_prompt = (
         "Given a chat history and the latest user question which might reference "
