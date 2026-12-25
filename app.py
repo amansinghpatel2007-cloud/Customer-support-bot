@@ -269,10 +269,10 @@ if user_input:
 
                     final_response = llm.invoke(conversation)
                     answer = extract_text(final_response.content)
-               else:
+                else:
                   answer = extract_text(ai_msg.content)
 
-               st.markdown(answer)
+                st.markdown(answer)
 
     st.session_state.messages.append({"role": "assistant", "content": answer})
 
