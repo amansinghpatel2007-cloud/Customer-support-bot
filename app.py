@@ -40,7 +40,7 @@ CATALOG = {
 
 
 def get_db_connection():
-    return psycopg.connect(database_url, row_factory=dict_row)
+    return psycopg.connect(database_url, row_factory=dict_row, prepare_threshold=None)
 
 
 @st.cache_resource
