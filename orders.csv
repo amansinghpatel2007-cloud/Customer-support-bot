@@ -1,0 +1,6 @@
+order_id,customer_name,product_ordered,quantity,total_amount,order_status,current_location,expected_delivery
+ORD101,Aarav Sharma,AeroBuds Pro Wireless Earbuds,1,₹2499,Out for Delivery,Indore Hub - Madhya Pradesh,Today by 7:00 PM
+ORD102,Priya Verma,PulseFit AMOLED Smart Watch,1,₹3499,In Transit,Bhopal Sorting Facility - Madhya Pradesh,Tomorrow
+ORD103,Rohan Gupta,Work-From-Home Starter Bundle,1,₹2699,Delivered,Delivered at Front Door (Mumbai),Delivered on 24 Dec 2026
+ORD104,Sneha Patel,VoltCharge 20000mAh Power Bank,2,₹3598,Packed & Ready to Ship,Bengaluru Warehouse,28 Dec 2026
+ORD105,Vikram Singh,StudioCore Over-Ear Wireless Headphones,1,₹3999,Delayed due to Weather,Nagpur Transit Hub,27 Dec 2026
