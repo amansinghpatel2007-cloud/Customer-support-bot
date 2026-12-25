@@ -37,6 +37,14 @@ CATALOG = {
     "urbankart travel bundle": ("UrbanKart Travel Bundle", 4299),
     "work from home pack": ("Work From Home Pack", 4199),
 }
+def extract_text(content) -> str:
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list):
+        return "".join(
+            block.get("text", "") for block in content if isinstance(block, dict) and block.get("type") == "text"
+        )
+    return str(content)
 
 def get_db_connection():
     return psycopg.connect(database_url, row_factory=dict_row, prepare_threshold=None)
@@ -258,11 +266,15 @@ if user_input:
                         ToolMessage(content=str(tool_output), tool_call_id=tool_call["id"])
                     )
 
-                final_response = llm.invoke(conversation)
-                answer = final_response.content
+                 final_response = llm.invoke(conversation)
+                answer = extract_text(final_response.content)
             else:
-                answer = ai_msg.content
+                answer = extract_text(ai_msg.content)
 
             st.markdown(answer)
 
     st.session_state.messages.append({"role": "assistant", "content": answer})
+
+
+
+     
