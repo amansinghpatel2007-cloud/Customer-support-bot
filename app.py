@@ -1,4 +1,6 @@
+import csv
 import os
+import re
 import streamlit as st
 from langchain_classic.chains import create_history_aware_retriever, create_retrieval_chain
 from langchain_classic.chains.combine_documents import create_stuff_documents_chain
@@ -18,7 +20,7 @@ st.set_page_config(
 )
 
 st.title("🛍️ UrbanKart India Support")
-st.caption("Ask about our 35+ tech gadgets, bundle deals, payment options, or student discounts.")
+st.caption("Ask about our products, discounts, or track your order using your Order ID (e.g., ORD101).")
 
 # 2. Load API Key
 api_key = st.secrets.get("GEMINI_API_KEY") or os.environ.get("GEMINI_API_KEY")
@@ -28,7 +30,19 @@ if not api_key:
 os.environ["GEMINI_API_KEY"] = api_key
 
 
-# 3. Build & Cache History-Aware RAG Chain
+# 3. Helper Function: Look up exact Order ID in orders.csv
+def lookup_order(order_id: str):
+    if not os.path.exists("orders.csv"):
+        return None
+    with open("orders.csv", mode="r", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            if row["order_id"].strip().upper() == order_id.upper():
+                return row
+    return None
+
+
+# 4. Build & Cache History-Aware RAG Chain for Product Knowledge
 @st.cache_resource
 def setup_rag_chain():
     loader = TextLoader("knowledge.txt", encoding="utf-8")
@@ -37,14 +51,12 @@ def setup_rag_chain():
     splitter = RecursiveCharacterTextSplitter(chunk_size=600, chunk_overlap=80)
     chunks = splitter.split_documents(raw_docs)
 
-    # Free, fast local embeddings (no API rate limits!)
     embeddings = HuggingFaceEmbeddings(model_name="all-MiniLM-L6-v2")
     vectorstore = FAISS.from_documents(chunks, embeddings)
     retriever = vectorstore.as_retriever(search_kwargs={"k": 6})
 
-    llm = ChatGoogleGenerativeAI(model="gemini-3.5-flash-lite", temperature=0)
+    llm = ChatGoogleGenerativeAI(model="gemini-3.5-flash", temperature=0)
 
-    # Step A: Rewrite follow-up questions using chat history
     contextualize_q_system_prompt = (
         "Given a chat history and the latest user question which might reference "
         "context in the chat history, formulate a standalone question which can be "
@@ -60,14 +72,15 @@ def setup_rag_chain():
         llm, retriever, contextualize_q_prompt
     )
 
-    # Step B: Answer strictly from retrieved knowledge.txt context
     qa_system_prompt = (
         "You are a friendly, concise customer support assistant for UrbanKart India. "
         "Answer the customer's question using ONLY the context provided below. "
-        "Format product lists or comparisons cleanly with bullet points and prices in ₹. "
+        "If the customer asks where their order is without giving an Order ID, "
+        "politely ask them to share their Order ID (for example: ORD101). "
+        "Format product lists cleanly with bullet points and prices in ₹. "
         "If the answer is not in the context, say: 'I don't have that information—"
         "please contact our team at support@urbankart-demo.in or WhatsApp +91-98765-43210.' "
-        "Never invent products, policies, or prices.\n\nContext:\n{context}"
+        "Never invent products, orders, policies, or prices.\n\nContext:\n{context}"
     )
     qa_prompt = ChatPromptTemplate.from_messages([
         ("system", qa_system_prompt),
@@ -81,34 +94,28 @@ def setup_rag_chain():
 
 rag_chain = setup_rag_chain()
 
-# 4. Initialize Session State
+# 5. Initialize Session State
 if "messages" not in st.session_state:
     st.session_state.messages = [
         {
             "role": "assistant",
-            "content": "Namaste! 👋 Welcome to **UrbanKart India**. How can I help you with our products, combos, or offers today?",
+            "content": "Namaste! 👋 Welcome to **UrbanKart India**. Ask me about our products, offers, or share your **Order ID** (like `ORD101`) to track your delivery!",
         }
     ]
 
-# 5. Sidebar with Quick Prompts & Reset Button
+# 6. Sidebar with Quick Prompts & Sample Order IDs
 with st.sidebar:
-    st.header("🛒 Product Categories")
-    st.markdown(
-        "- Audio & Wearables\n"
-        "- Power & Chargers\n"
-        "- Workspace & Desk Setup\n"
-        "- Smart Home & Lighting\n"
-        "- Travel & Everyday Carry\n"
-        "- Grooming & Personal Care\n"
-        "- Bundle Deals & Combos"
-    )
+    st.header("📦 Track Sample Orders")
+    st.caption("Try asking about these Order IDs:")
+    st.code("ORD101\nORD102\nORD103\nORD104\nORD105")
+
     st.divider()
     st.subheader("⚡ Quick Questions")
     quick_questions = [
+        "Where is my order ORD101?",
+        "Check status for ORD102",
         "What wireless earbuds do you have?",
         "Show me bundle deals and savings",
-        "Are there any student or first-order discounts?",
-        "What chargers work with laptops?",
     ]
     selected_quick = None
     for q in quick_questions:
@@ -125,13 +132,13 @@ with st.sidebar:
         ]
         st.rerun()
 
-# 6. Render Chat History
+# 7. Render Chat History
 for msg in st.session_state.messages:
     with st.chat_message(msg["role"]):
         st.markdown(msg["content"])
 
-# 7. Handle User Input (Typed or Quick Button)
-user_input = st.chat_input("Ask about products, prices, or discounts...") or selected_quick
+# 8. Handle User Input
+user_input = st.chat_input("Ask about products or enter your Order ID (e.g., ORD101)...") or selected_quick
 
 if user_input:
     chat_history = []
@@ -146,12 +153,36 @@ if user_input:
         st.markdown(user_input)
 
     with st.chat_message("assistant"):
-        with st.spinner("Checking UrbanKart catalog..."):
-            response = rag_chain.invoke({
-                "input": user_input,
-                "chat_history": chat_history,
-            })
-            answer = response["answer"]
+        with st.spinner("Checking details..."):
+            # Check if the message contains an Order ID like ORD101
+            order_match = re.search(r"\bORD\d+\b", user_input, re.IGNORECASE)
+
+            if order_match:
+                order_id = order_match.group(0).upper()
+                order_data = lookup_order(order_id)
+
+                if order_data:
+                    answer = (
+                        f"Here are the live details for **{order_data['order_id']}**:\n\n"
+                        f"- **Customer:** {order_data['customer_name']}\n"
+                        f"- **Item Ordered:** {order_data['product_ordered']} (Qty: {order_data['quantity']})\n"
+                        f"- **Total Paid:** {order_data['total_amount']}\n"
+                        f"- **Current Status:** {order_data['order_status']}\n"
+                        f"- **Current Location:** {order_data['current_location']}\n"
+                        f"- **Expected Delivery:** {order_data['expected_delivery']}"
+                    )
+                else:
+                    answer = (
+                        f"I couldn't find any order matching **{order_id}**. "
+                        "Please double-check your Order ID (for example, `ORD101`) or contact support@urbankart-demo.in."
+                    )
+            else:
+                response = rag_chain.invoke({
+                    "input": user_input,
+                    "chat_history": chat_history,
+                })
+                answer = response["answer"]
+
             st.markdown(answer)
 
     st.session_state.messages.append({"role": "assistant", "content": answer})
