@@ -175,7 +175,7 @@ def cancel_order(order_id: str) -> str:
     return f"SUCCESS: Order {target} for {row['customer_name']} has been updated to 'Order Cancelled'."
 
 tools = [lookup_order, create_order, cancel_order]
-llm = ChatGoogleGenerativeAI(model="gemini-2.5-flash", temperature=0).bind_tools(tools)
+llm = ChatGoogleGenerativeAI(model="gemini-3.5-flash-lite", temperature=0).bind_tools(tools)
 
 if "messages" not in st.session_state:
     st.session_state.messages = [
