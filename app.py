@@ -38,10 +38,8 @@ CATALOG = {
     "work from home pack": ("Work From Home Pack", 4199),
 }
 
-
 def get_db_connection():
     return psycopg.connect(database_url, row_factory=dict_row, prepare_threshold=None)
-
 
 @st.cache_resource
 def get_retriever():
@@ -53,9 +51,7 @@ def get_retriever():
     vectorstore = FAISS.from_documents(chunks, embeddings)
     return vectorstore.as_retriever(search_kwargs={"k": 4})
 
-
 retriever = get_retriever()
-
 
 @tool
 def lookup_order(order_id: str) -> str:
@@ -79,7 +75,6 @@ def lookup_order(order_id: str) -> str:
         f"- Location: {row['current_location']}\n"
         f"- Expected Delivery: {row['expected_delivery']}"
     )
-
 
 @tool
 def create_order(customer_name: str, product_name: str, quantity: int, delivery_city: str) -> str:
@@ -151,7 +146,6 @@ def create_order(customer_name: str, product_name: str, quantity: int, delivery_
         f"- Expected Delivery: {expected_date}"
     )
 
-
 @tool
 def cancel_order(order_id: str) -> str:
     """Cancel an existing order in PostgreSQL by updating its status to 'Order Cancelled'."""
@@ -179,7 +173,6 @@ def cancel_order(order_id: str) -> str:
         conn.commit()
 
     return f"SUCCESS: Order {target} for {row['customer_name']} has been updated to 'Order Cancelled'."
-
 
 tools = [lookup_order, create_order, cancel_order]
 llm = ChatGoogleGenerativeAI(model="gemini-2.5-flash", temperature=0).bind_tools(tools)
