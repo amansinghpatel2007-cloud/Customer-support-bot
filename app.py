@@ -248,7 +248,10 @@ if user_input:
                     "3. Once collected, call `create_order` and share the confirmed Order ID and summary.\n\n"
                     
                     "RULES FOR CANCELLING AN ORDER:\n"
-                 "- Ask for the Order ID if missing, then call `cancel_order`.\n\n"
+                    "- NEVER guess or cancel a random Order ID like ORD101 if the user hasn't given one.\n"
+                    "- If the customer gives their name instead of an Order ID (e.g., 'Cancel order for Rohan Sharma'), FIRST call `lookup_orders_by_name` to find their exact Order ID.\n"
+                    "- If only ONE active (non-cancelled, non-delivered) order is found for that name, confirm the Order ID and product details or cancel that exact Order ID. If multiple orders exist, list them and ask which Order ID they want to cancel.\n\n"
+                 
                    
                     "GENERAL RULES:\n"
                     "- Use ONLY the catalog and policies below.\n"
