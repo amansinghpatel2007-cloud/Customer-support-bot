@@ -252,3 +252,17 @@ if user_input:
                 tool_map = {t.name: t for t in tools}
 
                 for tool_call in ai_msg.tool_calls:
+                    selected_tool = tool_map[tool_call["name"]]
+                    tool_output = selected_tool.invoke(tool_call["args"])
+                    conversation.append(
+                        ToolMessage(content=str(tool_output), tool_call_id=tool_call["id"])
+                    )
+
+                final_response = llm.invoke(conversation)
+                answer = final_response.content
+            else:
+                answer = ai_msg.content
+
+            st.markdown(answer)
+
+    st.session_state.messages.append({"role": "assistant", "content": answer})
