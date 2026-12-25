@@ -72,6 +72,7 @@ def lookup_order(order_id: str) -> str:
                 cur.execute("SELECT * FROM orders WHERE UPPER(order_id) = %s", (target,))
                 row = cur.fetchone()
     except Exception as e:
+        st.error(f"Exact DB Error -> {type(e).__name__}: {e}")
         return f"Database Connection Error: {type(e).__name__}: {e}"
 
     if not row:
