@@ -3,10 +3,11 @@ import streamlit as st
 from langchain_classic.chains import create_history_aware_retriever, create_retrieval_chain
 from langchain_classic.chains.combine_documents import create_stuff_documents_chain
 from langchain_community.document_loaders import TextLoader
+from langchain_community.embeddings import HuggingFaceEmbeddings
 from langchain_community.vectorstores import FAISS
 from langchain_core.messages import AIMessage, HumanMessage
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
-from langchain_google_genai import ChatGoogleGenerativeAI, GoogleGenerativeAIEmbeddings
+from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 # 1. Page Configuration & Branding
@@ -36,7 +37,8 @@ def setup_rag_chain():
     splitter = RecursiveCharacterTextSplitter(chunk_size=600, chunk_overlap=80)
     chunks = splitter.split_documents(raw_docs)
 
-    embeddings = GoogleGenerativeAIEmbeddings(model="gemini-embedding-001")
+    # Free, fast local embeddings (no API rate limits!)
+    embeddings = HuggingFaceEmbeddings(model_name="all-MiniLM-L6-v2")
     vectorstore = FAISS.from_documents(chunks, embeddings)
     retriever = vectorstore.as_retriever(search_kwargs={"k": 6})
 
@@ -132,7 +134,6 @@ for msg in st.session_state.messages:
 user_input = st.chat_input("Ask about products, prices, or discounts...") or selected_quick
 
 if user_input:
-    # Build LangChain message history from previous turns
     chat_history = []
     for msg in st.session_state.messages:
         if msg["role"] == "user":
