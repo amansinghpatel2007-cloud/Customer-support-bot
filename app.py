@@ -266,10 +266,10 @@ if user_input:
                         ToolMessage(content=str(tool_output), tool_call_id=tool_call["id"])
                     )
 
-                 final_response = llm.invoke(conversation)
-                answer = extract_text(final_response.content)
+                  final_response = llm.invoke(conversation)
+                  answer = extract_text(final_response.content)
             else:
-                answer = extract_text(ai_msg.content)
+                  answer = extract_text(ai_msg.content)
 
             st.markdown(answer)
 
