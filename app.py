@@ -38,13 +38,16 @@ CATALOG = {
     "work from home pack": ("Work From Home Pack", 4199),
 }
 def extract_text(content) -> str:
+    text = ""
     if isinstance(content, str):
-        return content
-    if isinstance(content, list):
-        return "".join(
+        text = content
+    elif isinstance(content, list):
+        text = "".join(
             block.get("text", "") for block in content if isinstance(block, dict) and block.get("type") == "text"
         )
-    return str(content)
+    else:
+        text = str(content)
+    return text.strip() or "Please share your **Order ID** (for example, `ORD106`) so I can check or cancel that order for you."
 
 def get_db_connection():
     return psycopg.connect(database_url, row_factory=dict_row, prepare_threshold=None)
@@ -243,8 +246,10 @@ if user_input:
                     "1. Collect ALL 4 details: customer_name, product_name, quantity, delivery_city.\n"
                     "2. If any are missing, politely ask for them before calling `create_order`.\n"
                     "3. Once collected, call `create_order` and share the confirmed Order ID and summary.\n\n"
+                    
                     "RULES FOR CANCELLING AN ORDER:\n"
-                    "- Ask for the Order ID if missing, then call `cancel_order`.\n\n"
+                 "- Ask for the Order ID if missing, then call `cancel_order`.\n\n"
+                   
                     "GENERAL RULES:\n"
                     "- Use ONLY the catalog and policies below.\n"
                     "- If unsure, direct to support@urbankart-demo.in or WhatsApp +91-98765-43210.\n\n"
