@@ -252,8 +252,9 @@ if user_input:
                     conversation.append(HumanMessage(content=m["content"]))
                 elif m["role"] == "assistant":
                     conversation.append(AIMessage(content=m["content"]))
-
+                    
             ai_msg = llm.invoke(conversation)
+            answer = ""
 
             if ai_msg.tool_calls:
                 conversation.append(ai_msg)
@@ -265,17 +266,16 @@ if user_input:
                     conversation.append(
                         ToolMessage(content=str(tool_output), tool_call_id=tool_call["id"])
                     )
-                                      
 
-                    final_response = llm.invoke(conversation)
-                    answer = extract_text(final_response.content)
-                else:
-                  answer = extract_text(ai_msg.content)
+                final_response = llm.invoke(conversation)
+                answer = extract_text(final_response.content)
+            else:
+                answer = extract_text(ai_msg.content)
 
-                st.markdown(answer)
+            st.markdown(answer)
 
     st.session_state.messages.append({"role": "assistant", "content": answer})
-
-
+            
+           
 
      
