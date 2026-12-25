@@ -265,13 +265,14 @@ if user_input:
                     conversation.append(
                         ToolMessage(content=str(tool_output), tool_call_id=tool_call["id"])
                     )
+                                      
 
-                  final_response = llm.invoke(conversation)
-                  answer = extract_text(final_response.content)
-            else:
+                    final_response = llm.invoke(conversation)
+                    answer = extract_text(final_response.content)
+               else:
                   answer = extract_text(ai_msg.content)
 
-            st.markdown(answer)
+               st.markdown(answer)
 
     st.session_state.messages.append({"role": "assistant", "content": answer})
 
